@@ -1,1 +1,12 @@
-const a=require('node:assert/strict');const {add,like}=require('./app');let p=add([],'Demo','Hello',1);a.equal(p[0].body,'Hello');a.equal(like(p,1)[0].liked,true);a.throws(()=>add([],'','test',2));console.log('Feed tests passed');
+const assert = require("node:assert/strict");
+const { add, like } = require("./app.js");
+let posts = add([], "Demo", "Hello", 1);
+posts = add(posts, "Other", "Text", 2);
+assert.equal(posts[0].id, 2);
+assert.equal(posts[1].body, "Hello");
+const liked = like(posts, 1);
+assert.equal(liked[1].liked, true);
+assert.equal(liked[0].liked, false);
+assert.equal(like(liked, 1)[1].liked, false);
+assert.throws(() => add(posts, "", "x", 3));
+console.log("Feed model tests passed");

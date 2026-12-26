@@ -1,0 +1,20 @@
+{
+  "posts": [
+    {
+      "name": "A",
+      "body": "Python",
+      "liked": true
+    },
+    {
+      "name": "A",
+      "body": "Python testing",
+      "liked": false
+    },
+    {
+      "name": "B",
+      "body": "Cloud",
+      "liked": true
+    }
+  ],
+  "query": "python"
+}
