@@ -8,20 +8,23 @@ A lightweight feed can expose the reasoning behind its ordering rather than use 
 
 The feed supports posting and toggling local likes. The report filters and summarizes posts; the ranker counts matching query words and adds a like bonus, then calculates author concentration from the distribution of post counts.
 
-```mermaid
-flowchart TD
-    A["Local posts and query"]
-    B["Render and filter post feed"]
-    C["Rank matches and author diversity"]
-    D["Engagement report and export"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["Inspect or export JSON"]
-```
+### Relevance rank and author concentration
 
-The two branches use the same input. `feed_ranker.js` contributes its own findings to the report assembled by `engagement_report.js`, so the results can be inspected side by side.
+The independent ranker combines query matches with a like flag while counting the distribution of posts among authors.
+
+```mermaid
+flowchart LR
+    A["Local posts and search query"] --> B["Tokenize query words and post body"]
+    B --> C["Count matching words"]
+    C --> D["Apply match weight and like bonus"]
+    A --> E["Count posts per author"]
+    E --> F["Compute sum of squared author shares"]
+    D --> G["Sort posts by score and original order"]
+    G --> H["Ranked post records"]
+    F --> I["Unique authors and concentration"]
+    H --> J["Engagement report"]
+    I --> J
+```
 
 ## Getting started
 
