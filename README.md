@@ -1,64 +1,34 @@
 # Local Social Feed
 
-[![Tests](https://github.com/Ykpern/social-feed/actions/workflows/tests.yml/badge.svg)](https://github.com/Ykpern/social-feed/actions/workflows/tests.yml)
-
 A lightweight feed can expose the reasoning behind its ordering rather than use an opaque ranking model. This project is a browser-only post and like demonstration with a transparent report.
 
-## How it works
+[![Tests](https://github.com/Ykpern/social-feed/actions/workflows/tests.yml/badge.svg)](https://github.com/Ykpern/social-feed/actions/workflows/tests.yml)
 
-The feed supports posting and toggling local likes. The report filters and summarizes posts; the ranker counts matching query words and adds a like bonus, then calculates author concentration from the distribution of post counts.
+## Run the application
 
-### Relevance rank and author concentration
-
-The independent ranker combines query matches with a like flag while counting the distribution of posts among authors.
-
-```mermaid
-flowchart LR
-    A["Local posts and search query"] --> B["Tokenize query words and post body"]
-    B --> C["Count matching words"]
-    C --> D["Apply match weight and like bonus"]
-    A --> E["Count posts per author"]
-    E --> F["Compute sum of squared author shares"]
-    D --> G["Sort posts by score and original order"]
-    G --> H["Ranked post records"]
-    F --> I["Unique authors and concentration"]
-    H --> J["Engagement report"]
-    I --> J
-```
-
-## Getting started
-
-**Requirements:** Node.js 22 and a modern browser. The repository has no third-party package installation step.
+**Runtime:** Node.js 22 and a modern browser; no npm installation required.
 
 ```sh
 git clone https://github.com/Ykpern/social-feed.git
 cd social-feed
-```
-
-Start the local preview server:
-
-```sh
 node preview_server.js 8000
 ```
 
-Visit <http://127.0.0.1:8000>. Use the application controls or sample data as appropriate, select **Generate report** in the reporting panel and export the report as JSON. Generate a second report to inspect field-level changes.
-
-The reporting function can also run directly against the fixture without a browser:
+Open <http://127.0.0.1:8000>, use the application controls and select **Generate report** in the reporting panel. For a direct terminal run of the sample:
 
 ```sh
 node -e "const {analyze}=require('./engagement_report.js'); console.log(JSON.stringify(analyze(require('./examples/scenario.json')),null,2))"
 ```
 
-## Input and sample results
+## A query ranks three local posts
 
-`posts` contains names, text and like state; `query` selects terms used in the report.
+Two posts by A mention Python and a third by B mentions Cloud. The Python filter returns two, while the independent ranker combines query matches and a like bonus and reports two distinct authors.
 
-| Field | Shape in the fixture |
-| --- | --- |
-| `posts` | array (3 items; object) |
-| `query` | string |
+- Number of filtered posts: `2` (`matched`)
+- Unique posting authors: `2` (`engineeringAnalysis.authorCount`)
+- Synthetic relevance ordering: 3 items; first: `{"index": 0, "author": "A", "score": 3, "matches": 1}` (`engineeringAnalysis.ranking`)
 
-The shipped input in `examples/scenario.json` is reproduced below.
+Input from [`examples/scenario.json`](examples/scenario.json):
 
 ```json
 {
@@ -83,52 +53,53 @@ The shipped input in `examples/scenario.json` is reproduced below.
 }
 ```
 
-### What to look for in the report
+`posts` contains names, text and like state; `query` selects terms used in the report.
 
-The values below come from an actual local run of the shipped fixture. Arrays and long objects are summarized where necessary; the full command output contains every field. Timings, random IDs or platform-dependent measurements can vary.
-
-| Result field | Meaning | Sample result |
-| --- | --- | --- |
-| `matched` | Number of filtered posts | `2` |
-| `engineeringAnalysis.authorCount` | Unique posting authors | `2` |
-| `engineeringAnalysis.ranking` | Synthetic relevance ordering | 3 items; first: `{"index": 0, "author": "A", "score": 3, "matches": 1}` |
-
-The `engineeringAnalysis` section comes from `feed_ranker.js`. It uses the assumptions described in the implementation notes above.
-
-### Experiment
+## Try it yourself
 
 Create posts by two authors that contain the same query term; toggle a like and compare report versions.
 
-## Repository map
+## Ranking and filtering are different views
 
-| File or directory | Responsibility |
-| --- | --- |
-| [`post_feed.js`](post_feed.js) | Render and filter post feed. |
-| [`engagement_report.js`](engagement_report.js) | Parse the current scenario and assemble the primary and independent reports. |
-| [`feed_ranker.js`](feed_ranker.js) | Rank matches and author diversity. |
-| [`examples/scenario.json`](examples/scenario.json) | Reproducible input used by the report and tests. |
-| `index.html` / `style.css` | Browser interface and responsive styling. |
-| `report_history.js` | Bounded in-memory report snapshots and field-level diff. |
-| `preview_server.js` | Loopback preview with a static asset allowlist and health endpoint. |
-| `test_*` | Standalone core tests plus scenario, analysis and integration verification. |
-| `.github/workflows/tests.yml` | CI commands for the repository. |
+The feed supports posting and toggling local likes. The report filters and summarizes posts; the ranker counts matching query words and adds a like bonus, then calculates author concentration from the distribution of post counts.
 
-## Preview and report history
+A relevance score orders candidates; a filter excludes nonmatches. Author concentration reveals when a local feed is dominated by repeated authors, not whether content is trustworthy.
 
-The preview server binds to loopback and serves a fixed set of application files. `GET /api/health` provides a simple local health response. The application runs in the browser, where the reporter keeps a bounded history of up to ten snapshots in memory and computes added, removed or changed fields (including numeric deltas). The history is discarded on page reload.
+### Relevance rank and author concentration
 
-## Tests
+The independent ranker combines query matches with a like flag while counting the distribution of posts among authors.
 
-The scenario and `feed_ranker.js` tests check sample-specific behavior, the merged report and preservation of the input. The report-controller test uses a minimal DOM adapter, while the preview-server test makes real loopback HTTP requests. Report-history tests verify snapshots and field differences.
-
-A regression check from [`test_feed_ranker.js`](test_feed_ranker.js) pins the following sample expectations (excerpt):
-
-```javascript
-assert.equal(result.ranking[0].index,0);
-assert.equal(result.authorCount,2);
+```mermaid
+flowchart LR
+    A["Local posts and search query"] --> B["Tokenize query words and post body"]
+    B --> C["Count matching words"]
+    C --> D["Apply match weight and like bonus"]
+    A --> E["Count posts per author"]
+    E --> F["Compute sum of squared author shares"]
+    D --> G["Sort posts by score and original order"]
+    G --> H["Ranked post records"]
+    F --> I["Unique authors and concentration"]
+    H --> J["Engagement report"]
+    I --> J
 ```
 
-Run the same standalone test scripts configured in GitHub Actions:
+## Implementation entry points
+
+- [`post_feed.js`](post_feed.js) — Render and filter post feed. Code: `add`, `like`, `initialize`, `render`.
+- [`engagement_report.js`](engagement_report.js) — Engagement report and export (scenario orchestration). Code: `baseAnalyze`, `analyze`, `readData`.
+- [`feed_ranker.js`](feed_ranker.js) — Rank matches and author diversity. Code: `inspect`.
+
+## Report snapshots
+
+Generate another report after editing a scenario. [`report_history.js`](report_history.js) compares changed, added and removed fields, including numeric deltas. Ten in-memory snapshots maximum; reload clears them. [`preview_server.js`](preview_server.js) serves [`index.html`](index.html), [`style.css`](style.css) and `GET /api/health`.
+
+## What this prototype does not provide
+
+No real social network, accounts, moderation, backend storage or recommendation quality study is included.
+
+## Automated checks
+
+Commands in [GitHub Actions](.github/workflows/tests.yml):
 
 ```sh
 node test_post_feed.js
@@ -139,6 +110,9 @@ node test_preview_server.js
 node test_report_history.js
 ```
 
-## Scope and trade-offs
+[`test_feed_ranker.js`](test_feed_ranker.js) checks the sample invariants, including:
 
-No real social network, accounts, moderation, backend storage or recommendation quality study is included.
+```javascript
+assert.equal(result.ranking[0].index,0);
+assert.equal(result.authorCount,2);
+```
