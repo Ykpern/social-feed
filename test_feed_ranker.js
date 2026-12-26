@@ -1,0 +1,11 @@
+const assert = require("node:assert/strict");
+const {inspect} = require("./feed_ranker.js");
+const {analyze} = require("./engagement_report.js");
+const data = require("./examples/scenario.json");
+const snapshot = JSON.stringify(data);
+const result = inspect(data);
+assert.equal(result.ranking[0].index,0); assert.equal(result.authorCount,2);
+assert.deepEqual(analyze(data).engineeringAnalysis, result);
+assert.equal(JSON.stringify(data), snapshot);
+assert.doesNotThrow(() => JSON.stringify(result));
+console.log("Engineering analysis verified");
