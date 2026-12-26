@@ -1,0 +1,1 @@
+const a=require('node:assert/strict');const {add,like}=require('./app');let p=add([],'Demo','Hello',1);a.equal(p[0].body,'Hello');a.equal(like(p,1)[0].liked,true);a.throws(()=>add([],'','test',2));console.log('Feed tests passed');
